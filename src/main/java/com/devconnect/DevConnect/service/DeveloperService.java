@@ -1,11 +1,11 @@
-
 package com.devconnect.DevConnect.service;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 
 import java.util.List;
-import java.util.Map;
 
 public interface DeveloperService {
 
@@ -15,12 +15,9 @@ public interface DeveloperService {
 
     List<DeveloperResponseDTO> getDevelopersBySkill(String skill);
 
-    DeveloperResponseDTO createDeveloper(
-            CreateDeveloperRequestDTO request);
+    DeveloperResponseDTO createDeveloper(CreateDeveloperRequestDTO request);
 
-    DeveloperResponseDTO replaceDeveloper(
-            Long id, CreateDeveloperRequestDTO request);
+    DeveloperResponseDTO replaceDeveloper(Long id, UpdateDeveloperRequestDTO request);
 
-    DeveloperResponseDTO updateDeveloper(
-            Long id, Map<String, Object> updatedValues);
+    DeveloperResponseDTO updateDeveloper(Long id, PatchDeveloperRequestDTO updatedValues);
 }

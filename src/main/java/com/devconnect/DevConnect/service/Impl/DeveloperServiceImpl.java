@@ -1,7 +1,8 @@
-
 package com.devconnect.DevConnect.service.Impl;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.exception.ResourceNotFoundException;
 import com.devconnect.DevConnect.model.Developer;
@@ -13,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class DeveloperServiceImpl implements DeveloperService {
@@ -49,8 +49,7 @@ public class DeveloperServiceImpl implements DeveloperService {
     @Override
     @Transactional(readOnly = true)
     public List<DeveloperResponseDTO> getAllDevelopers() {
-        return developerRepository.findAll()
-                .stream()
+        return developerRepository.findAll().stream()
                 .map(DeveloperResponseDTO::from)
                 .toList();
     }
@@ -64,17 +63,14 @@ public class DeveloperServiceImpl implements DeveloperService {
     @Override
     @Transactional(readOnly = true)
     public List<DeveloperResponseDTO> getDevelopersBySkill(String skill) {
-        return developerRepository.getDeveloperBySkill(skill)
-                .stream()
+        return developerRepository.getDeveloperBySkill(skill).stream()
                 .map(DeveloperResponseDTO::from)
                 .toList();
     }
 
     @Override
     @Transactional
-    public DeveloperResponseDTO createDeveloper(
-            CreateDeveloperRequestDTO request) {
-
+    public DeveloperResponseDTO createDeveloper(CreateDeveloperRequestDTO request) {
         if (developerRepository.existsByEmailOrPhoneNumber(
                 request.getEmail(), request.getPhoneNumber())) {
             return null;
@@ -90,14 +86,13 @@ public class DeveloperServiceImpl implements DeveloperService {
         developer.setYearsOfExperience(request.getYearsOfExperience());
         developer.addSkills(findSkills(request.getSkills()));
 
-        return DeveloperResponseDTO.from(
-                developerRepository.save(developer));
+        return DeveloperResponseDTO.from(developerRepository.save(developer));
     }
 
     @Override
     @Transactional
     public DeveloperResponseDTO replaceDeveloper(
-            Long id, CreateDeveloperRequestDTO request) {
+            Long id, UpdateDeveloperRequestDTO request) {
 
         Developer developer = findDeveloper(id);
 
@@ -126,73 +121,59 @@ public class DeveloperServiceImpl implements DeveloperService {
         }
         developer.addSkills(findSkills(request.getSkills()));
 
-        return DeveloperResponseDTO.from(
-                developerRepository.save(developer));
+        return DeveloperResponseDTO.from(developerRepository.save(developer));
     }
 
     @Override
     @Transactional
     public DeveloperResponseDTO updateDeveloper(
-            Long id, Map<String, Object> updatedValues) {
+            Long id, PatchDeveloperRequestDTO updatedValues) {
 
         Developer developer = findDeveloper(id);
 
-        if (updatedValues.containsKey("name")
-                && updatedValues.get("name") != null) {
-            developer.setName((String) updatedValues.get("name"));
+        if (updatedValues.getName() != null) {
+            developer.setName(updatedValues.getName());
         }
 
-        if (updatedValues.containsKey("email")
-                && updatedValues.get("email") != null) {
-            String email = (String) updatedValues.get("email");
+        if (updatedValues.getEmail() != null) {
+            String email = updatedValues.getEmail();
             if (developerRepository.existsByEmailAndDeveloperIdNot(email, id)) {
                 return null;
             }
             developer.setEmail(email);
         }
 
-        if (updatedValues.containsKey("phoneNumber")
-                && updatedValues.get("phoneNumber") != null) {
-            String phone = (String) updatedValues.get("phoneNumber");
+        if (updatedValues.getPhoneNumber() != null) {
+            String phone = updatedValues.getPhoneNumber();
             if (developerRepository.existsByPhoneNumberAndDeveloperIdNot(phone, id)) {
                 return null;
             }
             developer.setPhoneNumber(phone);
         }
 
-        if (updatedValues.containsKey("bio")
-                && updatedValues.get("bio") != null) {
-            developer.setBio((String) updatedValues.get("bio"));
+        if (updatedValues.getBio() != null) {
+            developer.setBio(updatedValues.getBio());
         }
 
-        if (updatedValues.containsKey("githubUrl")
-                && updatedValues.get("githubUrl") != null) {
-            developer.setGitHubURL((String) updatedValues.get("githubUrl"));
+        if (updatedValues.getGithubUrl() != null) {
+            developer.setGitHubURL(updatedValues.getGithubUrl());
         }
 
-        if (updatedValues.containsKey("linkedInUrl")
-                && updatedValues.get("linkedInUrl") != null) {
-            developer.setLinkedInURL((String) updatedValues.get("linkedInUrl"));
+        if (updatedValues.getLinkedInUrl() != null) {
+            developer.setLinkedInURL(updatedValues.getLinkedInUrl());
         }
 
-        if (updatedValues.containsKey("yearsOfExperience")
-                && updatedValues.get("yearsOfExperience") != null) {
-            developer.setYearsOfExperience(
-                    ((Number) updatedValues.get("yearsOfExperience")).doubleValue());
+        if (updatedValues.getYearsOfExperience() != null) {
+            developer.setYearsOfExperience(updatedValues.getYearsOfExperience());
         }
 
-        if (updatedValues.containsKey("skills")
-                && updatedValues.get("skills") != null) {
+        if (updatedValues.getSkills() != null) {
             if (developer.getSkills() != null) {
                 developer.getSkills().clear();
             }
-
-            List<String> skillNames =
-                    (List<String>) updatedValues.get("skills");
-            developer.addSkills(findSkills(skillNames));
+            developer.addSkills(findSkills(updatedValues.getSkills()));
         }
 
-        return DeveloperResponseDTO.from(
-                developerRepository.save(developer));
+        return DeveloperResponseDTO.from(developerRepository.save(developer));
     }
 }

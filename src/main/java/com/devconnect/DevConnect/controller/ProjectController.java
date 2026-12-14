@@ -1,7 +1,7 @@
-
 package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.dto.project.CreateProjectRequestDTO;
+import com.devconnect.DevConnect.dto.project.PatchProjectRequestDTO;
 import com.devconnect.DevConnect.dto.project.ProjectResponseDTO;
 import com.devconnect.DevConnect.dto.project.UpdateProjectRequestDTO;
 import com.devconnect.DevConnect.service.ProjectService;
@@ -11,7 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/projects")
@@ -25,8 +24,7 @@ public class ProjectController {
 
     @GetMapping
     public ResponseEntity<List<ProjectResponseDTO>> getAllProjects() {
-        List<ProjectResponseDTO> projects = projectService.getAllProjects();
-        return ResponseEntity.ok(projects);
+        return ResponseEntity.ok(projectService.getAllProjects());
     }
 
     @GetMapping("/{id}")
@@ -44,8 +42,7 @@ public class ProjectController {
     @GetMapping("/developers/{id}")
     public ResponseEntity<List<ProjectResponseDTO>> getProjectsByDeveloperId(
             @PathVariable Long id) {
-        return ResponseEntity.ok(
-                projectService.getProjectsByDeveloperId(id));
+        return ResponseEntity.ok(projectService.getProjectsByDeveloperId(id));
     }
 
     @PostMapping
@@ -65,7 +62,7 @@ public class ProjectController {
     @PatchMapping("/{id}")
     public ResponseEntity<ProjectResponseDTO> updateProject(
             @PathVariable Long id,
-            @RequestBody Map<String, Object> updatedValues) {
+            @RequestBody PatchProjectRequestDTO updatedValues) {
         return ResponseEntity.ok(
                 projectService.updateProject(id, updatedValues));
     }

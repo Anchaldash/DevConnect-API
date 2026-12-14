@@ -1,7 +1,7 @@
-
 package com.devconnect.DevConnect.service.Impl;
 
 import com.devconnect.DevConnect.dto.project.CreateProjectRequestDTO;
+import com.devconnect.DevConnect.dto.project.PatchProjectRequestDTO;
 import com.devconnect.DevConnect.dto.project.ProjectResponseDTO;
 import com.devconnect.DevConnect.dto.project.UpdateProjectRequestDTO;
 import com.devconnect.DevConnect.exception.ResourceNotFoundException;
@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class ProjectServiceImpl implements ProjectService {
@@ -129,48 +128,30 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     @Transactional
     public ProjectResponseDTO updateProject(
-            Long id, Map<String, Object> updatedValues) {
+            Long id, PatchProjectRequestDTO updatedValues) {
 
         Project existing = projectRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Project", "id", id));
 
-        // Explicit null values are treated as unchanged.
-
-        if (updatedValues.containsKey("projectTitle")
-                && updatedValues.get("projectTitle") != null) {
-            existing.setProjectTitle(
-                    (String) updatedValues.get("projectTitle"));
+        if (updatedValues.getProjectTitle() != null) {
+            existing.setProjectTitle(updatedValues.getProjectTitle());
         }
 
-        if (updatedValues.containsKey("description")
-                && updatedValues.get("description") != null) {
-            existing.setDescription(
-                    (String) updatedValues.get("description"));
+        if (updatedValues.getDescription() != null) {
+            existing.setDescription(updatedValues.getDescription());
         }
 
-        if (updatedValues.containsKey("githubUrl")
-                && updatedValues.get("githubUrl") != null) {
-            existing.setGithubUrl(
-                    (String) updatedValues.get("githubUrl"));
+        if (updatedValues.getGithubUrl() != null) {
+            existing.setGithubUrl(updatedValues.getGithubUrl());
         }
 
-        if (updatedValues.containsKey("ownerId")
-                && updatedValues.get("ownerId") != null) {
-            Long ownerId = Long.valueOf(
-                    updatedValues.get("ownerId").toString());
-            existing.setOwner(findOwner(ownerId));
+        if (updatedValues.getOwnerId() != null) {
+            existing.setOwner(findOwner(updatedValues.getOwnerId()));
         }
 
-        if (updatedValues.containsKey("techStack")
-                && updatedValues.get("techStack") != null) {
-            List<?> names = (List<?>) updatedValues.get("techStack");
-
-            List<String> skillNames = names.stream()
-                    .map(Object::toString)
-                    .toList();
-
-            existing.setTechStack(findSkills(skillNames));
+        if (updatedValues.getTechStack() != null) {
+            existing.setTechStack(findSkills(updatedValues.getTechStack()));
         }
 
         Project saved = projectRepository.save(existing);

@@ -1,7 +1,8 @@
-
 package com.devconnect.DevConnect.controller;
 
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.UpdateDeveloperRequestDTO;
+import com.devconnect.DevConnect.dto.developer.PatchDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.service.DeveloperService;
 import jakarta.validation.Valid;
@@ -10,7 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/developers")
@@ -43,8 +43,7 @@ public class DeveloperController {
     public ResponseEntity<DeveloperResponseDTO> createDeveloper(
             @Valid @RequestBody CreateDeveloperRequestDTO request) {
 
-        DeveloperResponseDTO response =
-                developerService.createDeveloper(request);
+        DeveloperResponseDTO response = developerService.createDeveloper(request);
 
         if (response == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
@@ -56,10 +55,9 @@ public class DeveloperController {
     @PutMapping("/{id}")
     public ResponseEntity<DeveloperResponseDTO> replaceDeveloper(
             @PathVariable Long id,
-            @Valid @RequestBody CreateDeveloperRequestDTO request) {
+            @Valid @RequestBody UpdateDeveloperRequestDTO request) {
 
-        DeveloperResponseDTO response =
-                developerService.replaceDeveloper(id, request);
+        DeveloperResponseDTO response = developerService.replaceDeveloper(id, request);
 
         if (response == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
@@ -71,7 +69,7 @@ public class DeveloperController {
     @PatchMapping("/{id}")
     public ResponseEntity<DeveloperResponseDTO> updateDeveloper(
             @PathVariable Long id,
-            @RequestBody Map<String, Object> updatedValues) {
+            @RequestBody PatchDeveloperRequestDTO updatedValues) {
 
         DeveloperResponseDTO response =
                 developerService.updateDeveloper(id, updatedValues);
